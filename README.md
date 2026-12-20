@@ -16,6 +16,8 @@ Open `index.html`, or the GitHub Pages link your mentor gives you, and work thro
 
 You need a Windows 10 or 11 computer where you're allowed to install software. Module 3 also needs VirtualBox and about 25 GB of free disk space. Module 4 needs Python 3 and its starter files from `downloads/`.
 
+After the course, `more-practice.html` lists free practice sites (TryHackMe, picoCTF, Gandalf and others) and competitions.
+
 ## How it works
 
 - Each module is split into rooms with short readings, guided steps, questions and an "explain it back" note.

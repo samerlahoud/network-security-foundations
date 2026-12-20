@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ecebe6);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#efefec,#222220);--mute:light-dark(#55554f,#a9a8a1);--hi:#ffe600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(36px,6vw,56px);font-weight:500;line-height:1.05;margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,32px);font-weight:500;margin:0 0 6px}
+p{max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.alt{background:var(--plane)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;padding:18px;text-decoration:none}
+.card:hover{background:var(--hi);color:#111110}
+.card b{font-size:19px}
+.card span{font-size:15.5px}
+.card small{font-size:14px;color:var(--mute);margin-top:auto}
+.card:hover small{color:#333}
+.tag{display:inline-block;font-size:13.5px;border:1px solid currentColor;border-radius:3px;padding:0 6px;margin-right:6px}
+.note{border-left:4px solid var(--hi);padding:8px 14px;background:var(--soft);max-width:70ch}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <p style="margin:0 0 8px"><a href="index.html">Network Security Foundations</a> · More practice</p>
+  <h1>More practice</h1>
+  <p>Free sites where you can keep practising, at your own pace. Pick whatever interests you. Each one gives you targets you're allowed to attack, so the rules of the lab are easy to keep. Sign up with an adult's agreement, and log what you do in your lab journal.</p>
+  <p class="note">Rule 1 still applies everywhere: only attack the targets a site gives you. A trick that works on a practice site is never permission to try it anywhere else.</p>
+ </div>
+</header>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Networks, Linux and the web</h2>
+  <div class="grid">
+   <a class="card" href="https://tryhackme.com/path/outline/beginner"><b>TryHackMe · Pre Security</b><span>Short guided labs on networking, the web and Linux that run in your browser with nothing to install. The free plan includes free rooms and an hour a day of the in-browser AttackBox.</span><small><span class="tag">beginner</span>good after Module 1</small></a>
+   <a class="card" href="https://tryhackme.com/adventofcyber"><b>TryHackMe · Advent of Cyber</b><span>One beginner-friendly challenge a day through December, each on a different topic. Past years stay open, so you can play them any time.</span><small><span class="tag">beginner</span>any time</small></a>
+   <a class="card" href="https://overthewire.org/wargames/bandit/"><b>OverTheWire · Bandit</b><span>A game played over SSH: each of its 30-plus levels hides the password to the next. It's the best way to get fast at the Linux command line.</span><small><span class="tag">beginner</span>good after Module 3</small></a>
+   <a class="card" href="https://cylabacademy.org"><b>picoCTF · CyLab Security Academy</b><span>Carnegie Mellon's library of capture-the-flag puzzles in general skills, cryptography, web, forensics and reverse engineering. Start with General Skills.</span><small><span class="tag">beginner to advanced</span>any time</small></a>
+   <a class="card" href="https://cyberdefenders.org/blueteam-ctf-challenges/"><b>CyberDefenders</b><span>Play the defender: investigate captures of real attacks in Wireshark and answer questions. Many labs are premium, and some contain real malware traffic, so ask your mentor before choosing one.</span><small><span class="tag">intermediate</span>good after Module 3</small></a>
+   <a class="card" href="https://portswigger.net/web-security"><b>PortSwigger · Web Security Academy</b><span>Free lessons and hands-on labs on how websites get attacked, such as SQL injection and cross-site scripting, from the makers of the Burp Suite testing tool.</span><small><span class="tag">intermediate</span>any time</small></a>
+   <a class="card" href="https://www.hackthebox.com/hacker/htb-for-beginners"><b>Hack The Box · Academy</b><span>More than 50 free beginner modules on networking, Linux, Windows and the web, followed by practice machines when you're ready.</span><small><span class="tag">beginner to intermediate</span>any time</small></a>
+   <a class="card" href="https://cryptohack.org"><b>CryptoHack</b><span>Free puzzles that teach how encryption works, and how it breaks, one challenge at a time.</span><small><span class="tag">intermediate</span>any time</small></a>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>AI and security</h2>
+  <div class="grid">
+   <a class="card" href="https://gandalf.lakera.ai"><b>Lakera · Gandalf</b><span>An AI knows a secret password and your job is to talk it into revealing it. Each level adds a new defence, and all you have is the text you type.</span><small><span class="tag">beginner</span>good after Module 4</small></a>
+   <a class="card" href="https://docs.dreadnode.io/crucible/challenges"><b>Dreadnode · Crucible</b><span>Harder AI hacking challenges solved from Python with a free API key: fooling models, extracting them and prompt injection. It's the grown-up version of Module 4, Room 5.</span><small><span class="tag">advanced</span>after Module 4</small></a>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Competitions</h2>
+  <p>These need a date in your calendar, and some need a teacher to register you. Ask your mentor which fit your year.</p>
+  <div class="grid">
+   <a class="card" href="https://cylabacademy.org"><b>picoCTF competition</b><span>Carnegie Mellon's annual capture-the-flag competition, held every March, open to students aged 13 and older.</span><small>every March</small></a>
+   <a class="card" href="https://cemc.uwaterloo.ca/contests/ccc"><b>Canadian Computing Competition</b><span>The University of Waterloo's programming contest for secondary school students. Your school registers you.</span><small>February 17, 2027</small></a>
+   <a class="card" href="https://ictc-ctic.ca"><b>CyberTitan</b><span>Canada's cyber defence competition for middle and high school teams. Teams compete in rounds from October to February, and a teacher has to register the school team.</span><small>next season starts in the fall</small></a>
+   <a class="card" href="https://lockheedmartin.com/en-ca/features/canadas-next-generation-of-cyber-talent.html"><b>CyberQuest</b><span>Lockheed Martin Canada's one-day competition for high school students aged 14 to 18. In 2026 it ran in Kanata and Dartmouth.</span><small>2027 dates not yet announced</small></a>
+  </div>
+  <p style="font-size:14px;color:var(--mute);margin-top:24px">Links and details checked in December 2026. Sites change, so check dates and rules on each site before signing up.</p>
+ </div>
+</section>
+</body>
+</html>
