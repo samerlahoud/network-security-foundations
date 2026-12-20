@@ -8,7 +8,7 @@ Open `index.html`, or the GitHub Pages link your mentor gives you, and work thro
 
 | Module | Topic | Time |
 |---|---|---|
-| 0 · Before you start | Rules of the lab, installing Wireshark and Nmap, your first capture | About 50 minutes |
+| 0 · Before you start | Rules of the lab, installing Wireshark and Nmap, your first capture, a private GitHub lab journal | About 70 minutes |
 | 1 · How a network finds things | IP and MAC addresses, ARP, DNS and tracert | About 2 hours |
 | 2 · Ports and scanning | Ports, the TCP handshake, scanning with Nmap | About 2 hours |
 | 3 · Defending the network | A virtual machine, a firewall, encryption, and a final challenge | About 3 hours |
