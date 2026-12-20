@@ -578,7 +578,7 @@ function viewer(el,cap){
 
 async function setupDownload(){
  const boxes=document.querySelectorAll('[data-dl]');const msg=t=>boxes.forEach(b=>{b.querySelector('.dlmsg').textContent=t;});
- const fallback='The capture files are in this course's captures folder (one level up from this page). Use the viewers below, or ask your mentor for the two capture files.';
+ const fallback='The capture files are in the captures folder, one level up from this page. Use the viewers below, or ask your mentor for the two capture files.';
  let d=null;try{d=window.claude?.use?await window.claude.use('downloads'):null;}catch(e){d=null;}
  if(!d){msg(fallback);return;}
  boxes.forEach(b=>{const btn=document.createElement('button');btn.className='main';btn.textContent='Download both captures (.zip)';
