@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network security module 1</title>
+<meta name="claude:search" content="A self-paced beginner course page in the style of a guided hacking-lab room: Module 1 of a network security path, on IP and MAC addresses, ARP and DNS. Students run Windows commands, capture traffic in Wireshark, and answer auto-checked questions from two reference packet captures shown in a built-in packet viewer, with hints, points, tick-off checks and a notebook to copy for a mentor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ecebe6);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#efefec,#222220);--line:light-dark(#111110,#ecebe6);--mute:light-dark(#55554f,#a9a8a1);--hi:#ffe600;--ok:light-dark(#0b6b3a,#6fd39b);--bad:light-dark(#a1241b,#ff8f84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.2vw,40px)}h3{font-size:20px;font-weight:700}
+a{color:inherit;text-underline-offset:3px}
+p,li{max-width:68ch}
+code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14.5px}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--plane)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{background:var(--soft)}
+button.main{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kicker{font-size:15px;color:var(--mute);margin:0 0 8px}
+.meter{height:14px;border:1.5px solid var(--line);border-radius:3px;overflow:hidden;margin:18px 0 8px}
+.meter i{display:block;height:100%;width:0;background:var(--hi);transition:width .4s}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+.stats b{font-size:22px;font-weight:700;margin-right:4px}
+.who{margin-top:18px;max-width:340px}
+.who label{font-size:14px;color:var(--mute)}
+.map{width:100%;height:auto}
+.map text{font:500 19px "Hanken Grotesk",sans-serif;fill:var(--ink)}
+.map .say{font-weight:700}
+.cap{font-size:15px;color:var(--mute);margin:8px 0 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <p class="kicker">Network Security Foundations · Module 1 of 3 · <a href="module-0-before-you-start.html">Back to Module 0</a></p>
+   <h1>How a network finds things</h1>
+   <p>Every message on a network needs two kinds of address and a way to look up names. Find your own addresses, watch your PC ask its neighbours for directions, then catch an impostor in a capture. About 2 hours.</p>
+   <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+   <div class="stats" aria-live="polite"><span><b id="pct">0%</b>complete</span><span><b id="pts">0</b>of 170 points</span><span><b id="hn">0</b>hints used</span></div>
+   <div class="who"><label for="sname">Your first name (goes on your notebook)</label><input type="text" id="sname" autocomplete="given-name" placeholder="First name"></div>
+  </div>
+  <figure style="margin:0">
+   <svg class="map" viewBox="0 0 560 300" role="img" aria-labelledby="mapt">
+    <title id="mapt">Your PC broadcasts "Who has 192.168.1.1?" to the local network. The real router answers, and an impostor answers too.</title>
+    <path d="M150 150c40-60 110-90 174-96M150 150h166M150 150c40 60 110 90 174 96" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"/>
+    <g>
+     <rect x="20" y="104" width="124" height="84" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="2.5"/>
+     <rect x="30" y="114" width="104" height="60" rx="2" fill="var(--soft)"/>
+     <path d="M66 188h32l8 18H58z" fill="var(--line)"/><rect x="46" y="206" width="72" height="7" rx="2" fill="var(--line)"/>
+     <text x="34" y="240">Your PC</text>
+     <rect x="4" y="22" width="232" height="44" rx="22" fill="var(--hi)" stroke="var(--line)" stroke-width="2"/>
+     <path d="M70 66l6 24 14-24" fill="var(--hi)" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M72 64h16" stroke="var(--hi)" stroke-width="4"/>
+     <text class="say" x="22" y="51">Who has 192.168.1.1?</text>
+    </g>
+    <g>
+     <rect x="330" y="34" width="104" height="42" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="2.5"/>
+     <circle cx="354" cy="55" r="4" fill="var(--hi)" stroke="var(--line)"/><circle cx="370" cy="55" r="4" fill="var(--line)"/><circle cx="386" cy="55" r="4" fill="var(--line)"/>
+     <text x="444" y="52">Router</text>
+     <text x="444" y="74" class="say">It's me</text>
+    </g>
+    <g>
+     <rect x="330" y="128" width="84" height="52" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="2.5"/>
+     <rect x="318" y="180" width="108" height="8" rx="2" fill="var(--line)"/>
+     <text x="436" y="160">Laptop</text>
+     <text x="436" y="182" style="fill:var(--mute)">stays quiet</text>
+    </g>
+    <g>
+     <rect x="330" y="226" width="104" height="42" rx="6" fill="var(--soft)" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="6 4"/>
+     <text x="352" y="254">? ? ?</text>
+     <text x="444" y="244">Impostor</text>
+     <text x="444" y="266" class="say">No, it's me</text>
+    </g>
+   </svg>
+   <figcaption class="cap">Your PC asks the whole local network who owns the router's address. ARP believes whoever answers, and that's how an impostor can step in. You'll catch one in Room 2.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<style>
+nav.rooms{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.rooms .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav.rooms a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;text-decoration:none;border-radius:3px;font-size:15px}
+nav.rooms a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav.rooms .dot{width:12px;height:12px;border:1.5px solid currentColor;border-radius:50%}
+nav.rooms a.done .dot{background:var(--hi);border-color:var(--hi)}
+@media(max-width:900px){nav.rooms{position:static}}
+</style>
+<nav class="rooms" aria-label="Rooms">
+ <div class="wrap">
+  <a href="#room-1" id="nav-1"><span class="dot"></span>Room 1 · Your address</a>
+  <a href="#room-2" id="nav-2"><span class="dot"></span>Room 2 · Neighbours and ARP</a>
+  <a href="#room-3" id="nav-3"><span class="dot"></span>Room 3 · Names and routes</a>
+  <a href="#notebook" id="nav-4"><span class="dot"></span>Notebook</a>
+ </div>
+</nav>
+
+<style>
+.room-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:22px}
+.room-head .time{font-size:15px;color:var(--mute)}
+.goals{margin:4px 0 0;padding-left:20px}
+.task{background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.alt .task{border-color:transparent}
+.task-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px}
+.task-top span{font-size:14px;color:var(--mute)}
+.task-top span.ok{color:var(--ok);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:14px 0}
+.tool{background:var(--soft);border-radius:4px;padding:14px}
+.tool h4{margin:0 0 4px;font-size:17px}
+.tool p{margin:0;font-size:15px}
+ol.steps{padding-left:22px}
+ol.steps>li{margin-bottom:16px;padding-left:4px}
+.cmd{display:flex;align-items:stretch;margin:8px 0;max-width:640px}
+.cmd pre{flex:1;margin:0;padding:10px 12px;background:var(--ink);color:var(--bg);border-radius:4px 0 0 4px}
+.cmd button{border-radius:0 4px 4px 0;border-left:0;min-width:76px}
+.out{margin:6px 0 0;padding:10px 12px;background:var(--soft);border-radius:4px;max-width:720px;white-space:pre;overflow-x:auto;font-size:13.5px;font-family:"JetBrains Mono",ui-monospace,monospace}
+.out-l{font-size:14px;color:var(--mute);margin:8px 0 0}
+.note{border-left:4px solid var(--hi);padding:6px 12px;background:var(--soft);margin:12px 0}
+.q{border-top:1px solid var(--plane);padding:16px 0 6px}
+.q:first-of-type{border-top:0}
+.qt{font-weight:500;margin:0 0 10px}
+.opts{display:grid;gap:6px;margin-bottom:10px}
+.opts label,.ck{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 12px;border:1.5px solid var(--plane);border-radius:4px;cursor:pointer}
+.opts input,.ck input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.ans{max-width:420px;margin-bottom:10px}
+.ans small{display:block;font-size:13.5px;color:var(--mute);margin-top:4px;font-family:"JetBrains Mono",monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.fb{font-size:15px;font-weight:500}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hints p{margin:10px 0 0;padding:8px 12px;background:var(--soft);border-radius:4px;font-size:15px}
+.q.solved .opts label,.q.solved input[type=text]{opacity:.75;cursor:default}
+.saved{font-size:13.5px;color:var(--mute);margin-top:4px}
+.addr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.addr div{background:var(--soft);border-radius:4px;padding:14px}
+.addr b{display:block;font-size:17px}
+.addr code{background:var(--bg)}
+</style>
+
+<style>
+.viewer{border:1.5px solid var(--line);border-radius:6px;overflow:hidden;margin:14px 0;background:var(--bg)}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--soft)}
+.vbar b{font-size:15px;margin-right:auto}
+.vf{display:flex;gap:6px;flex:1 1 280px}
+.vf input{font-family:"JetBrains Mono",monospace;font-size:15px;padding:8px 10px}
+.vf input.good{background:light-dark(#d9f5d0,#173a1a)}.vf input.badf{background:light-dark(#ffd9d6,#3d1916)}
+.vt{width:100%;border-collapse:collapse;font:13.5px/1.4 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.vt th{text-align:left;padding:6px 10px;background:var(--plane);font-weight:600;position:sticky;top:0}
+.vt td{padding:6px 10px;border-top:1px solid var(--plane)}
+.vt tr.pk{cursor:pointer}
+.vt tr.pk:hover td{background:var(--soft)}
+.vt tr.sel td{background:var(--ink);color:var(--bg)}
+.vt tr.arp td{border-left:0}
+.vlist{max-height:300px;overflow:auto}
+.vdet{margin:0;padding:12px;max-height:340px;overflow:auto;background:var(--soft);font-size:13px;line-height:1.45;border-top:1.5px solid var(--line);white-space:pre}
+.vhelp{font-size:14px;color:var(--mute);padding:8px 10px;margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+</style>
+
+<section class="band" id="room-1">
+ <div class="wrap">
+  <div class="room-head">
+   <div><h2>Room 1 · Your address</h2>
+   <ul class="goals"><li>Find your PC's IP address, MAC address, gateway and DNS server</li><li>Know which addresses are private, and what the subnet mask decides</li></ul></div>
+   <span class="time">About 35 minutes</span>
+  </div>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 1 · Read: two addresses for every device</h3><span>Reading</span></div>
+   <p>Every device on a network has two different addresses, and each does a different job.</p>
+   <div class="addr">
+    <div><b>MAC address</b>Like a name tag sewn into a jacket. It's set on the network card, written as six pairs such as <code>0a:11:22:33:44:47</code>, and only used to reach devices on your own local network. Phones and some laptops can show a random MAC on each network for privacy.</div>
+    <div><b>IP address</b>Like a mailing address. Your network hands it out when you join, written as four numbers such as <code>192.168.1.47</code>. It changes when you move to another network, and it's what lets packets cross the internet.</div>
+   </div>
+   <p>Three more settings come with your IP address:</p>
+   <ul>
+    <li>The <b>subnet mask</b>, usually <code>255.255.255.0</code> at home, says which addresses count as neighbours. With that mask, every address starting <code>192.168.1.</code> is on your local network.</li>
+    <li>The <b>default gateway</b> is your router. Anything not for a neighbour gets handed to it.</li>
+    <li>The <b>DNS server</b> turns names like example.com into IP addresses. At home it's often the router too.</li>
+   </ul>
+   <p class="note">Some address ranges are <b>private</b>. They're reused in millions of homes and never appear directly on the internet: anything starting <code>10.</code>, <code>192.168.</code>, or <code>172.16.</code> to <code>172.31.</code>. Your router swaps your private address for its one public address on the way out.</p>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 2 · Find your own addresses</h3><span id="st-r1t2">0 of 2 checked</span></div>
+   <ol class="steps">
+    <li>Open PowerShell and run:
+     <div class="cmd"><pre>ipconfig /all</pre><button class="cp">Copy</button></div>
+     <p class="out-l">You'll get a block for each network adapter. Find the one for the connection you're using (Wi-Fi or Ethernet). This sample shows what a typical home PC looks like. Your numbers will differ.</p>
+     <div class="out">Wireless LAN adapter Wi-Fi:
+
+   Connection-specific DNS Suffix  . : home
+   Description . . . . . . . . . . . : Wireless Network Adapter
+   Physical Address. . . . . . . . . : 0A-11-22-33-44-47
+   DHCP Enabled. . . . . . . . . . . : Yes
+   IPv4 Address. . . . . . . . . . . : 192.168.1.47(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 192.168.1.1
+   DHCP Server . . . . . . . . . . . : 192.168.1.1
+   DNS Servers . . . . . . . . . . . : 192.168.1.1</div>
+     <p class="out-l">Windows calls the MAC address the "Physical Address" and writes it with dashes. Wireshark writes the same thing with colons.</p>
+     <label class="ck" style="margin-top:10px"><input type="checkbox" id="r1c1">I ran <code>ipconfig /all</code> and found my Wi-Fi or Ethernet block</label></li>
+    <li>Write your own IPv4 address, subnet mask, default gateway and physical address in your notebook (Task 4 below works well). You'll need the gateway in Room 2.
+     <label class="ck" style="margin-top:8px"><input type="checkbox" id="r1c2">I noted my IPv4 address, mask, gateway and MAC</label></li>
+   </ol>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 3 · Questions</h3><span id="st-r1t3">0 of 5 solved</span></div>
+   <p class="out-l" style="margin-top:0">Questions 2 and 3 use the sample output in Task 2, so everyone gets the same answer.</p>
+   <div class="q" data-q="r1q1" data-h1="Plain ipconfig hides some details. Add one switch." data-h2="The switch is /all, with a space before it.">
+    <p class="qt">Which command shows your MAC address and DNS servers as well as your IP address?</p>
+    <div class="ans"><input type="text" id="in-r1q1" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: ******** ****</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r1q2" data-h1="Look for the line Default Gateway in the sample." data-h2="It's also listed as the DHCP and DNS server.">
+    <p class="qt">In the sample output, what is the default gateway?</p>
+    <div class="ans"><input type="text" id="in-r1q2" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: ***.***.*.*</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r1q3" data-h1="Windows calls it the Physical Address." data-h2="Colons or dashes are both accepted.">
+    <p class="qt">In the sample output, what is the PC's MAC address?</p>
+    <div class="ans"><input type="text" id="in-r1q3" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: **:**:**:**:**:**</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r1q4" data-h1="Check the yellow note about private ranges.">
+    <p class="qt">Which of these is a private address?</p>
+    <div class="opts">
+     <label><input type="radio" name="r1q4" value="a">8.8.8.8</label>
+     <label><input type="radio" name="r1q4" value="b">10.0.0.5</label>
+     <label><input type="radio" name="r1q4" value="c">1.1.1.1</label>
+    </div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r1q5" data-h1="Which one is like a mailing address you get when you move in?">
+    <p class="qt">Which address does a network hand out to your PC when you join it?</p>
+    <div class="opts">
+     <label><input type="radio" name="r1q5" value="a">The IP address</label>
+     <label><input type="radio" name="r1q5" value="b">The MAC address</label>
+    </div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 4 · Explain it back</h3><span id="st-n1">Not written yet</span></div>
+   <p>Why does a device need both a MAC address and an IP address? Use the name tag and mailing address idea, or a comparison of your own. You can also note your own addresses from Task 2 here.</p>
+   <textarea id="n1" aria-label="Your explanation for room 1"></textarea>
+   <p class="saved">Saved in this browser as you type.</p>
+  </article>
+ </div>
+</section>
+
+<section class="band alt" id="room-2">
+ <div class="wrap">
+  <div class="room-head">
+   <div><h2>Room 2 · Neighbours and ARP</h2>
+   <ul class="goals"><li>See how your PC finds a neighbour's MAC address</li><li>Read ARP requests and replies in Wireshark</li><li>Spot an ARP impostor in a capture</li></ul></div>
+   <span class="time">About 45 minutes</span>
+  </div>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 1 · Read: asking the neighbours</h3><span>Reading</span></div>
+   <p>Your PC knows the router's IP address, but on the local network packets are delivered by MAC address. To bridge the gap it uses <b>ARP</b>, the Address Resolution Protocol, in two steps:</p>
+   <ol>
+    <li><b>Request</b>, shouted to everyone: "Who has 192.168.1.1? Tell 192.168.1.47." It goes to the broadcast address <code>ff:ff:ff:ff:ff:ff</code>, which every device on the local network listens to.</li>
+    <li><b>Reply</b>, sent only to the asker: "192.168.1.1 is at 0a:11:22:33:44:01."</li>
+   </ol>
+   <p>Your PC stores the answer in its <b>ARP table</b> for a while, so it doesn't have to ask before every packet.</p>
+   <p class="note">ARP was designed for friendly networks. It believes any reply, even one nobody asked for, and lets a newer reply replace an older one. An attacker on the same network can send a fake reply claiming to be the router. Your PC then sends its traffic to the attacker. This is called <b>ARP spoofing</b>. You'll find one in the reference capture, but never try it on a real network.</p>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 2 · Watch your own ARP</h3><span id="st-r2t2">0 of 2 checked</span></div>
+   <ol class="steps">
+    <li>See your PC's ARP table. In PowerShell:
+     <div class="cmd"><pre>arp -a</pre><button class="cp">Copy</button></div>
+     <p class="out-l">Sample output. Find your gateway's IP in the first column, with its MAC address beside it. The <code>ff-ff-ff-ff-ff-ff</code> line is the broadcast address.</p>
+     <div class="out">Interface: 192.168.1.47 --- 0x12
+  Internet Address      Physical Address      Type
+  192.168.1.1           0a-11-22-33-44-01     dynamic
+  192.168.1.255         ff-ff-ff-ff-ff-ff     static</div>
+     <label class="ck" style="margin-top:10px"><input type="checkbox" id="r2c1">I found my gateway's IP address and MAC address in <code>arp -a</code></label></li>
+    <li>Watch ARP happen. Start a Wireshark capture on your Wi-Fi or Ethernet connection and type <code>arp</code> in the display filter bar. Then ping an address on your own network that's probably unused. If your gateway is 192.168.1.1, try 192.168.1.250:
+     <div class="cmd"><pre>ping 192.168.1.250</pre><button class="cp">Copy</button></div>
+     <p class="out-l">Change the first three numbers to match your own network. Nobody owns that address, so your PC keeps asking "Who has 192.168.1.250?" and gets no answer. PowerShell reports "Destination host unreachable" or "Request timed out". If something does answer, that address is in use, so try another one.</p>
+     <label class="ck"><input type="checkbox" id="r2c2">I saw my own "Who has" requests in Wireshark</label></li>
+   </ol>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 3 · Investigate the reference capture</h3><span id="st-r2t3">0 of 6 solved</span></div>
+   <p>This capture was recorded on a home network like yours: the PC is <code>192.168.1.47</code> and the router is <code>192.168.1.1</code>. Something goes wrong partway through. Click a packet to see its details, just as in Wireshark's middle pane. You can also open <code>m1-arp.pcap</code> in Wireshark itself.</p>
+   <div class="dl" data-dl><span class="dlmsg" style="font-size:15px;color:var(--mute)">Checking whether the capture files can be downloaded here…</span></div>
+   <div class="viewer" data-cap="arp"></div>
+   <div class="q" data-q="r2q1" data-h1="Packet 1's Info column says who it's looking for." data-h2="It's the router's address.">
+    <p class="qt">In packet 1, which IP address is the PC looking for?</p>
+    <div class="ans"><input type="text" id="in-r2q1" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: ***.***.*.*</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r2q2" data-h1="Look at the Destination column of packet 1." data-h2="It's the address every local device listens to. Its MAC or its name are both accepted.">
+    <p class="qt">Where is packet 1 sent? Give its destination.</p>
+    <div class="ans"><input type="text" id="in-r2q2" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: a MAC address, or its one-word name</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r2q3" data-h1="Packet 2 is the reply." data-h2="Read the end of packet 2's Info: 192.168.1.1 is at …">
+    <p class="qt">What MAC address does the real router give in its reply?</p>
+    <div class="ans"><input type="text" id="in-r2q3" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: **:**:**:**:**:**</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r2q4" data-h1="Find a second reply about 192.168.1.1 that nobody asked for." data-h2="Packet 7. In its details, Wireshark even warns about a duplicate IP address.">
+    <p class="qt">Which other MAC address later claims to be 192.168.1.1?</p>
+    <div class="ans"><input type="text" id="in-r2q4" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: **:**:**:**:**:**</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r2q5" data-h1="Find the ping sent after the fake reply, and open its Ethernet section." data-h2="Compare the destination MAC with the impostor's.">
+    <p class="qt">Which packet number shows the PC's ping going to the impostor's MAC address instead of the router's?</p>
+    <div class="ans"><input type="text" id="in-r2q5" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: a packet number</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r2q6" data-h1="Reread the yellow note in Task 1.">
+    <p class="qt">Why did the PC believe packet 7?</p>
+    <div class="opts">
+     <label><input type="radio" name="r2q6" value="a">ARP accepts replies without checking who sent them</label>
+     <label><input type="radio" name="r2q6" value="b">The impostor guessed the router's Wi-Fi password</label>
+     <label><input type="radio" name="r2q6" value="c">Packet 7 was encrypted, so it looked official</label>
+    </div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 4 · Explain it back</h3><span id="st-n2">Not written yet</span></div>
+   <p>Packet 7 is a lie. What could the impostor do now with the PC's traffic? Suggest one way a network could protect itself against fake ARP replies.</p>
+   <textarea id="n2" aria-label="Your explanation for room 2"></textarea>
+   <p class="saved">Saved in this browser as you type.</p>
+  </article>
+ </div>
+</section>
+
+<section class="band" id="room-3">
+ <div class="wrap">
+  <div class="room-head">
+   <div><h2>Room 3 · Names and routes</h2>
+   <ul class="goals"><li>Read DNS questions and answers, including failures</li><li>See how packets hop from router to router across the internet</li></ul></div>
+   <span class="time">About 40 minutes</span>
+  </div>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 1 · Read: names, hops and lifetimes</h3><span>Reading</span></div>
+   <p>In Module 0 you saw a DNS query and its response. A DNS response carries more than an address:</p>
+   <ul>
+    <li>A <b>TTL</b> (time to live) in seconds, saying how long your PC may remember the answer before asking again.</li>
+    <li>A <b>reply code</b>. "No such name" means the name doesn't exist.</li>
+    <li>Different <b>record types</b>. <code>A</code> and <code>AAAA</code> give addresses, and <code>TXT</code> holds any text a domain owner wants to publish.</li>
+   </ul>
+   <p>DNS travels over <b>UDP</b>, a quick "send and hope" way of delivering a packet, to port <code>53</code> on the DNS server.</p>
+   <p>Packets reach far-away servers by hopping from router to router. Every IP packet has its own TTL too, a hop counter. Each router lowers it by one, and a router that brings it to zero throws the packet away and sends back a "time exceeded" message. <code>tracert</code> uses this on purpose. It sends packets with a TTL of 1, then 2, then 3, so each router along the way reveals itself in turn.</p>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 2 · Trace your own route</h3><span id="st-r3t2">0 of 2 checked</span></div>
+   <ol class="steps">
+    <li>Ask for a different record type. In PowerShell:
+     <div class="cmd"><pre>nslookup -type=TXT example.com</pre><button class="cp">Copy</button></div>
+     <p class="out-l">You'll see one or more lines of text the domain's owner published. Then try a name that doesn't exist, such as <code>nslookup no-such-name.example.com</code>, and read the error.</p>
+     <label class="ck" style="margin-top:8px"><input type="checkbox" id="r3c1">I saw a TXT answer and a "non-existent domain" error</label></li>
+    <li>Trace the route to 1.1.1.1, a public DNS service run by Cloudflare. <code>-d</code> skips looking up router names, so it finishes faster:
+     <div class="cmd"><pre>tracert -d 1.1.1.1</pre><button class="cp">Copy</button></div>
+     <p class="out-l">Each numbered line is one router (hop) and shows three timing measurements. Hop 1 is your own router. A line of <code>*</code> means that router didn't answer, which is common and harmless. Count the hops to the end.</p>
+     <label class="ck"><input type="checkbox" id="r3c2">I ran tracert and counted the hops to 1.1.1.1</label></li>
+   </ol>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 3 · Investigate the reference capture</h3><span id="st-r3t3">0 of 6 solved</span></div>
+   <p>The same PC looks up three names under <code>lab.example</code>, a name reserved for examples that can't exist on the real internet. One lookup fails, and one hides a flag. The file is <code>m1-dns.pcap</code>.</p>
+   <div class="viewer" data-cap="dns"></div>
+   <div class="q" data-q="r3q1" data-h1="Packet 2 is the answer to the first query." data-h2="It's at the end of packet 2's Info column.">
+    <p class="qt">What IPv4 address does www.lab.example have?</p>
+    <div class="ans"><input type="text" id="in-r3q1" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: ***.*.***.**</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r3q2" data-h1="Open packet 2's details, then Domain Name System, then Answers." data-h2="Look for the line Time to live. Answer in seconds.">
+    <p class="qt">For how many seconds may the PC remember that answer?</p>
+    <div class="ans"><input type="text" id="in-r3q2" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: a number of seconds</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r3q3" data-h1="Look for a response that says No such name." data-h2="Packet 6.">
+    <p class="qt">Which name doesn't exist?</p>
+    <div class="ans"><input type="text" id="in-r3q3" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: *******.***.*******</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r3q4" data-h1="Open any query's details and find the User Datagram Protocol section." data-h2="Look at Destination Port in a query, or Source Port in a response.">
+    <p class="qt">Which UDP port is the DNS server listening on?</p>
+    <div class="ans"><input type="text" id="in-r3q4" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: **</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r3q5" data-h1="Packet 8's Info column doesn't show the text. Open its details." data-h2="Domain Name System, then Answers, then the TXT line.">
+    <p class="qt">Find the flag in the TXT answer.</p>
+    <div class="ans"><input type="text" id="in-r3q5" autocomplete="off" spellcheck="false" aria-label="Answer"><small>Format: M1{***-**-***-*****-****}</small></div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+   <div class="q" data-q="r3q6" data-h1="Think about what tracert does with the packet's TTL.">
+    <p class="qt">In tracert's output, what does each numbered line stand for?</p>
+    <div class="opts">
+     <label><input type="radio" name="r3q6" value="a">One router your packets pass through</label>
+     <label><input type="radio" name="r3q6" value="b">One website you visited</label>
+     <label><input type="radio" name="r3q6" value="c">One DNS lookup</label>
+    </div>
+    <div class="row"><button class="chk main">Check</button><button class="hint">Hint</button><span class="fb" aria-live="polite"></span></div><div class="hints"></div>
+   </div>
+  </article>
+
+  <article class="task">
+   <div class="task-top"><h3>Task 4 · Explain it back</h3><span id="st-n3">Not written yet</span></div>
+   <p>What could an attacker do if they could send your PC fake DNS answers? How is that like the ARP trick in Room 2?</p>
+   <textarea id="n3" aria-label="Your explanation for room 3"></textarea>
+   <p class="saved">Saved in this browser as you type.</p>
+  </article>
+ </div>
+</section>
+
+<style>
+.nb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.badge{display:flex;gap:16px;align-items:center;background:var(--bg);border-radius:6px;padding:18px}
+.badge svg{flex:none}
+.rooms-sum{display:grid;gap:10px;margin:16px 0}
+.rs{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.rs .tr{height:10px;background:var(--bg);border-radius:2px;overflow:hidden}
+.rs .tr i{display:block;height:100%;background:var(--ink);width:0}
+#nbtext{white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:16px;max-height:420px;overflow:auto;font-size:13.5px;margin:0}
+.dlg{display:none;margin-top:12px;padding:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:4px}
+.dlg.on{display:block}
+@media(max-width:820px){.nb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="notebook">
+ <div class="wrap">
+  <h2>Your notebook</h2>
+  <p>When you finish, press <b>Copy notebook</b> and paste it into an email or message to your mentor. You'll go over it together at the end of the day.</p>
+  <div class="nb">
+   <div>
+    <div class="badge">
+     <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path id="shield" d="M32 4l24 10v16c0 16-10 26-24 30C18 56 8 46 8 30V14z" fill="var(--plane)" stroke="var(--line)" stroke-width="2.5"/><circle cx="24" cy="30" r="5" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="40" cy="30" r="5" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M29 30h6M32 38v6" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></svg>
+     <div><h3 id="bt">Packet detective badge</h3><p id="bd" style="margin:0">Finish all three rooms to earn it.</p></div>
+    </div>
+    <div class="rooms-sum" id="rsum">
+     <div class="rs"><span>Room 1 · Address</span><span class="tr"><i id="rb1"></i></span><span id="rp1">0%</span></div>
+     <div class="rs"><span>Room 2 · ARP</span><span class="tr"><i id="rb2"></i></span><span id="rp2">0%</span></div>
+     <div class="rs"><span>Room 3 · DNS</span><span class="tr"><i id="rb3"></i></span><span id="rp3">0%</span></div>
+    </div>
+    <div class="row"><button class="main" id="copynb">Copy notebook</button><button id="resetbtn">Start over</button><span class="fb" id="copyfb" aria-live="polite"></span></div>
+    <div class="dlg" id="resetdlg" role="dialog" aria-labelledby="rtxt"><p id="rtxt" style="margin-top:0">This erases your answers, ticks and notes for Module 1 in this browser. Copy your notebook first if you want to keep it.</p><div class="row"><button id="resetyes">Erase everything</button><button class="main" id="resetno">Keep my work</button></div></div>
+   </div>
+   <pre id="nbtext" aria-label="Notebook preview"></pre>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <h3>About this module</h3>
+  <p>The two reference captures were made for this course on an imaginary home network, so every answer is fixed. <code>lab.example</code> uses a name reserved for examples, and 203.0.113.10 and 2001:db8::10 come from address blocks reserved for documentation.</p>
+  <p style="color:var(--mute);font-size:14px"><a href="module-0-before-you-start.html">Module 0 · Before you start</a> · Next: <a href="module-2-ports-and-scanning.html">Module 2 · Ports and scanning</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const KEY='nsf-m1-v1',SALT='nsf1',MAXPTS=170;
+const H={"r1q1":{"k":"t","h":["4f5533ca6d050ba196cdca71","fab55cce34f2d3faf499793c","f4e97a34bcc03aacfcb35b61"]},"r1q2":{"k":"t","h":["6dc0007c6c6a83b059ee095a"]},"r1q3":{"k":"mac","h":["9e29a59a6a97a7a83b1dffbe"]},"r1q4":{"k":"t","h":["57f4e8d728833e87ac6fd9b3"]},"r1q5":{"k":"t","h":["e51946507add17a866dd4e38"]},"r2q1":{"k":"t","h":["079d85ffbeac37e7f6b212d4"]},"r2q2":{"k":"mac","h":["6c469151a95d49091eaa2309","978a9b6ff41dcb58d748d891"]},"r2q3":{"k":"mac","h":["b18fa5b8053f0b0beb9f456a"]},"r2q4":{"k":"mac","h":["104cad93e2dce3a3ae9cf9d0"]},"r2q5":{"k":"t","h":["b8c7c8eb9a0202fbe1275fb8","aba5062941b8985462b3875c"]},"r2q6":{"k":"t","h":["4fe915b380a66f35dadb828d"]},"r3q1":{"k":"t","h":["01c5d5672babbe7ce96e66bf"]},"r3q2":{"k":"t","h":["f2e59997dd60ba2cee25eeea","cafccbb9d660b190a440ec85","d82ef10631134d2750cbceca"]},"r3q3":{"k":"t","h":["ac371da105973b73c19adf5a"]},"r3q4":{"k":"t","h":["f36d3520fd8fc1ea3490c07a"]},"r3q5":{"k":"t","h":["8a5fbdc639bcbde2de19c253","a5d78501e6a2063e2f84be9f"]},"r3q6":{"k":"t","h":["91b02093783aa53fc5d1a59c"]}};
+const CAPS={"arp":[{"n":1,"t":"0.000000","s":"0a:11:22:33:44:47","d":"ff:ff:ff:ff:ff:ff","p":"ARP","l":"42","i":"Who has 192.168.1.1? Tell 192.168.1.47","v":"Frame 1: 42 bytes on wire (336 bits), 42 bytes captured (336 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.000000000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.000000000 UTC\n    Epoch Arrival Time: 1797686100.000000000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.000000000 seconds]\n    [Time delta from previous displayed frame: 0.000000000 seconds]\n    [Time since reference or first frame: 0.000000000 seconds]\n    Frame Number: 1\n    Frame Length: 42 bytes (336 bits)\n    Capture Length: 42 bytes (336 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:arp]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: ff:ff:ff:ff:ff:ff\n    Destination: ff:ff:ff:ff:ff:ff\n        Address: ff:ff:ff:ff:ff:ff\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: ARP (0x0806)\nAddress Resolution Protocol (request)\n    Hardware type: Ethernet (1)\n    Protocol type: IPv4 (0x0800)\n    Hardware size: 6\n    Protocol size: 4\n    Opcode: request (1)\n    Sender MAC address: 0a:11:22:33:44:47\n    Sender IP address: 192.168.1.47\n    Target MAC address: 00:00:00:00:00:00\n    Target IP address: 192.168.1.1"},{"n":2,"t":"0.002100","s":"0a:11:22:33:44:01","d":"0a:11:22:33:44:47","p":"ARP","l":"42","i":"192.168.1.1 is at 0a:11:22:33:44:01","v":"Frame 2: 42 bytes on wire (336 bits), 42 bytes captured (336 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.002100000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.002100000 UTC\n    Epoch Arrival Time: 1797686100.002100000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.002100000 seconds]\n    [Time delta from previous displayed frame: 0.002100000 seconds]\n    [Time since reference or first frame: 0.002100000 seconds]\n    Frame Number: 2\n    Frame Length: 42 bytes (336 bits)\n    Capture Length: 42 bytes (336 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:arp]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: ARP (0x0806)\nAddress Resolution Protocol (reply)\n    Hardware type: Ethernet (1)\n    Protocol type: IPv4 (0x0800)\n    Hardware size: 6\n    Protocol size: 4\n    Opcode: reply (2)\n    Sender MAC address: 0a:11:22:33:44:01\n    Sender IP address: 192.168.1.1\n    Target MAC address: 0a:11:22:33:44:47\n    Target IP address: 192.168.1.47"},{"n":3,"t":"0.003400","s":"192.168.1.47","d":"192.168.1.1","p":"ICMP","l":"74","i":"Echo (ping) request  id=0x0001, seq=1/256, ttl=128 (reply in 4)","v":"Frame 3: 74 bytes on wire (592 bits), 74 bytes captured (592 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.003400000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.003400000 UTC\n    Epoch Arrival Time: 1797686100.003400000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.001300000 seconds]\n    [Time delta from previous displayed frame: 0.001300000 seconds]\n    [Time since reference or first frame: 0.003400000 seconds]\n    Frame Number: 3\n    Frame Length: 74 bytes (592 bits)\n    Capture Length: 74 bytes (592 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:icmp:data]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:01\n    Destination: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 60\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 128\n    Protocol: ICMP (1)\n    Header Checksum: 0xb73f [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nInternet Control Message Protocol\n    Type: 8 (Echo (ping) request)\n    Code: 0\n    Checksum: 0x4d5a [correct]\n    [Checksum Status: Good]\n    Identifier (BE): 1 (0x0001)\n    Identifier (LE): 256 (0x0100)\n    Sequence Number (BE): 1 (0x0001)\n    Sequence Number (LE): 256 (0x0100)\n    [Response frame: 4]\n    Data (32 bytes)"},{"n":4,"t":"0.004900","s":"192.168.1.1","d":"192.168.1.47","p":"ICMP","l":"74","i":"Echo (ping) reply    id=0x0001, seq=1/256, ttl=64 (request in 3)","v":"Frame 4: 74 bytes on wire (592 bits), 74 bytes captured (592 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.004900000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.004900000 UTC\n    Epoch Arrival Time: 1797686100.004900000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.001500000 seconds]\n    [Time delta from previous displayed frame: 0.001500000 seconds]\n    [Time since reference or first frame: 0.004900000 seconds]\n    Frame Number: 4\n    Frame Length: 74 bytes (592 bits)\n    Capture Length: 74 bytes (592 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:icmp:data]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.47\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 60\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: ICMP (1)\n    Header Checksum: 0xf73f [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.1\n    Destination Address: 192.168.1.47\nInternet Control Message Protocol\n    Type: 0 (Echo (ping) reply)\n    Code: 0\n    Checksum: 0x555a [correct]\n    [Checksum Status: Good]\n    Identifier (BE): 1 (0x0001)\n    Identifier (LE): 256 (0x0100)\n    Sequence Number (BE): 1 (0x0001)\n    Sequence Number (LE): 256 (0x0100)\n    [Request frame: 3]\n    [Response time: 1.500 ms]\n    Data (32 bytes)"},{"n":5,"t":"2.117000","s":"0a:11:22:33:44:23","d":"ff:ff:ff:ff:ff:ff","p":"ARP","l":"42","i":"Who has 192.168.1.47? Tell 192.168.1.23","v":"Frame 5: 42 bytes on wire (336 bits), 42 bytes captured (336 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:02.117000000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:02.117000000 UTC\n    Epoch Arrival Time: 1797686102.117000000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 2.112100000 seconds]\n    [Time delta from previous displayed frame: 2.112100000 seconds]\n    [Time since reference or first frame: 2.117000000 seconds]\n    Frame Number: 5\n    Frame Length: 42 bytes (336 bits)\n    Capture Length: 42 bytes (336 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:arp]\nEthernet II, Src: 0a:11:22:33:44:23, Dst: ff:ff:ff:ff:ff:ff\n    Destination: ff:ff:ff:ff:ff:ff\n        Address: ff:ff:ff:ff:ff:ff\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)\n    Source: 0a:11:22:33:44:23\n        Address: 0a:11:22:33:44:23\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: ARP (0x0806)\nAddress Resolution Protocol (request)\n    Hardware type: Ethernet (1)\n    Protocol type: IPv4 (0x0800)\n    Hardware size: 6\n    Protocol size: 4\n    Opcode: request (1)\n    Sender MAC address: 0a:11:22:33:44:23\n    Sender IP address: 192.168.1.23\n    Target MAC address: 00:00:00:00:00:00\n    Target IP address: 192.168.1.47"},{"n":6,"t":"2.118200","s":"0a:11:22:33:44:47","d":"0a:11:22:33:44:23","p":"ARP","l":"42","i":"192.168.1.47 is at 0a:11:22:33:44:47","v":"Frame 6: 42 bytes on wire (336 bits), 42 bytes captured (336 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:02.118200000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:02.118200000 UTC\n    Epoch Arrival Time: 1797686102.118200000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.001200000 seconds]\n    [Time delta from previous displayed frame: 0.001200000 seconds]\n    [Time since reference or first frame: 2.118200000 seconds]\n    Frame Number: 6\n    Frame Length: 42 bytes (336 bits)\n    Capture Length: 42 bytes (336 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:arp]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:23\n    Destination: 0a:11:22:33:44:23\n        Address: 0a:11:22:33:44:23\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: ARP (0x0806)\nAddress Resolution Protocol (reply)\n    Hardware type: Ethernet (1)\n    Protocol type: IPv4 (0x0800)\n    Hardware size: 6\n    Protocol size: 4\n    Opcode: reply (2)\n    Sender MAC address: 0a:11:22:33:44:47\n    Sender IP address: 192.168.1.47\n    Target MAC address: 0a:11:22:33:44:23\n    Target IP address: 192.168.1.23"},{"n":7,"t":"4.500300","s":"0a:66:66:66:66:66","d":"0a:11:22:33:44:47","p":"ARP","l":"42","i":"192.168.1.1 is at 0a:66:66:66:66:66","v":"Frame 7: 42 bytes on wire (336 bits), 42 bytes captured (336 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:04.500300000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:04.500300000 UTC\n    Epoch Arrival Time: 1797686104.500300000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 2.382100000 seconds]\n    [Time delta from previous displayed frame: 2.382100000 seconds]\n    [Time since reference or first frame: 4.500300000 seconds]\n    Frame Number: 7\n    Frame Length: 42 bytes (336 bits)\n    Capture Length: 42 bytes (336 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:arp]\nEthernet II, Src: 0a:66:66:66:66:66, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:66:66:66:66:66\n        Address: 0a:66:66:66:66:66\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: ARP (0x0806)\nAddress Resolution Protocol (reply)\n    Hardware type: Ethernet (1)\n    Protocol type: IPv4 (0x0800)\n    Hardware size: 6\n    Protocol size: 4\n    Opcode: reply (2)\n    Sender MAC address: 0a:66:66:66:66:66\n    Sender IP address: 192.168.1.1\n    Target MAC address: 0a:11:22:33:44:47\n    Target IP address: 192.168.1.47\n[Duplicate IP address detected for 192.168.1.1 (0a:66:66:66:66:66) - also in use by 0a:11:22:33:44:01 (frame 2)]\n    [Frame showing earlier use of IP address: 2]\n        [Expert Info (Warning/Sequence): Duplicate IP address configured (192.168.1.1)]\n            [Duplicate IP address configured (192.168.1.1)]\n            [Severity level: Warning]\n            [Group: Sequence]\n    [Seconds since earlier frame seen: 4]"},{"n":8,"t":"5.003100","s":"192.168.1.47","d":"192.168.1.1","p":"ICMP","l":"74","i":"Echo (ping) request  id=0x0001, seq=2/512, ttl=128 (no response found!)","v":"Frame 8: 74 bytes on wire (592 bits), 74 bytes captured (592 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:05.003100000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:05.003100000 UTC\n    Epoch Arrival Time: 1797686105.003100000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.502800000 seconds]\n    [Time delta from previous displayed frame: 0.502800000 seconds]\n    [Time since reference or first frame: 5.003100000 seconds]\n    Frame Number: 8\n    Frame Length: 74 bytes (592 bits)\n    Capture Length: 74 bytes (592 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:icmp:data]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:66:66:66:66:66\n    Destination: 0a:66:66:66:66:66\n        Address: 0a:66:66:66:66:66\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 60\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 128\n    Protocol: ICMP (1)\n    Header Checksum: 0xb73f [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nInternet Control Message Protocol\n    Type: 8 (Echo (ping) request)\n    Code: 0\n    Checksum: 0x4d59 [correct]\n    [Checksum Status: Good]\n    Identifier (BE): 1 (0x0001)\n    Identifier (LE): 256 (0x0100)\n    Sequence Number (BE): 2 (0x0002)\n    Sequence Number (LE): 512 (0x0200)\n    [No response seen]\n        [Expert Info (Warning/Sequence): No response seen to ICMP request]\n            [No response seen to ICMP request]\n            [Severity level: Warning]\n            [Group: Sequence]\n    Data (32 bytes)"}],"dns":[{"n":1,"t":"0.000000","s":"192.168.1.47","d":"192.168.1.1","p":"DNS","l":"75","i":"Standard query 0x1a01 A www.lab.example","v":"Frame 1: 75 bytes on wire (600 bits), 75 bytes captured (600 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.000000000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.000000000 UTC\n    Epoch Arrival Time: 1797686100.000000000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.000000000 seconds]\n    [Time delta from previous displayed frame: 0.000000000 seconds]\n    [Time since reference or first frame: 0.000000000 seconds]\n    Frame Number: 1\n    Frame Length: 75 bytes (600 bits)\n    Capture Length: 75 bytes (600 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:01\n    Destination: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 61\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf72e [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nUser Datagram Protocol, Src Port: 51001, Dst Port: 53\n    Source Port: 51001\n    Destination Port: 53\n    Length: 41\n    Checksum: 0x5e51 [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 0]\n    [Timestamps]\n        [Time since first frame: 0.000000000 seconds]\n        [Time since previous frame: 0.000000000 seconds]\n    UDP payload (33 bytes)\nDomain Name System (query)\n    Transaction ID: 0x1a01\n    Flags: 0x0100 Standard query\n        0... .... .... .... = Response: Message is a query\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n    Questions: 1\n    Answer RRs: 0\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        www.lab.example: type A, class IN\n            Name: www.lab.example\n            [Name Length: 15]\n            [Label Count: 3]\n            Type: A (1) (Host Address)\n            Class: IN (0x0001)\n    [Response In: 2]"},{"n":2,"t":"0.011800","s":"192.168.1.1","d":"192.168.1.47","p":"DNS","l":"106","i":"Standard query response 0x1a01 A www.lab.example A 203.0.113.10","v":"Frame 2: 106 bytes on wire (848 bits), 106 bytes captured (848 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.011800000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.011800000 UTC\n    Epoch Arrival Time: 1797686100.011800000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.011800000 seconds]\n    [Time delta from previous displayed frame: 0.011800000 seconds]\n    [Time since reference or first frame: 0.011800000 seconds]\n    Frame Number: 2\n    Frame Length: 106 bytes (848 bits)\n    Capture Length: 106 bytes (848 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.47\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 92\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf70f [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.1\n    Destination Address: 192.168.1.47\nUser Datagram Protocol, Src Port: 53, Dst Port: 51001\n    Source Port: 53\n    Destination Port: 51001\n    Length: 72\n    Checksum: 0x3a37 [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 0]\n    [Timestamps]\n        [Time since first frame: 0.011800000 seconds]\n        [Time since previous frame: 0.011800000 seconds]\n    UDP payload (64 bytes)\nDomain Name System (response)\n    Transaction ID: 0x1a01\n    Flags: 0x8180 Standard query response, No error\n        1... .... .... .... = Response: Message is a response\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... .0.. .... .... = Authoritative: Server is not an authority for domain\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... 1... .... = Recursion available: Server can do recursive queries\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n        .... .... .... 0000 = Reply code: No error (0)\n    Questions: 1\n    Answer RRs: 1\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        www.lab.example: type A, class IN\n            Name: www.lab.example\n            [Name Length: 15]\n            [Label Count: 3]\n            Type: A (1) (Host Address)\n            Class: IN (0x0001)\n    Answers\n        www.lab.example: type A, class IN, addr 203.0.113.10\n            Name: www.lab.example\n            Type: A (1) (Host Address)\n            Class: IN (0x0001)\n            Time to live: 3600 (1 hour)\n            Data length: 4\n            Address: 203.0.113.10\n    [Request In: 1]\n    [Time: 0.011800000 seconds]"},{"n":3,"t":"0.012400","s":"192.168.1.47","d":"192.168.1.1","p":"DNS","l":"75","i":"Standard query 0x1a02 AAAA www.lab.example","v":"Frame 3: 75 bytes on wire (600 bits), 75 bytes captured (600 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.012400000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.012400000 UTC\n    Epoch Arrival Time: 1797686100.012400000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.000600000 seconds]\n    [Time delta from previous displayed frame: 0.000600000 seconds]\n    [Time since reference or first frame: 0.012400000 seconds]\n    Frame Number: 3\n    Frame Length: 75 bytes (600 bits)\n    Capture Length: 75 bytes (600 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:01\n    Destination: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 61\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf72e [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nUser Datagram Protocol, Src Port: 51002, Dst Port: 53\n    Source Port: 51002\n    Destination Port: 53\n    Length: 41\n    Checksum: 0x434f [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 1]\n    [Timestamps]\n        [Time since first frame: 0.000000000 seconds]\n        [Time since previous frame: 0.000000000 seconds]\n    UDP payload (33 bytes)\nDomain Name System (query)\n    Transaction ID: 0x1a02\n    Flags: 0x0100 Standard query\n        0... .... .... .... = Response: Message is a query\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n    Questions: 1\n    Answer RRs: 0\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        www.lab.example: type AAAA, class IN\n            Name: www.lab.example\n            [Name Length: 15]\n            [Label Count: 3]\n            Type: AAAA (28) (IP6 Address)\n            Class: IN (0x0001)\n    [Response In: 4]"},{"n":4,"t":"0.023100","s":"192.168.1.1","d":"192.168.1.47","p":"DNS","l":"118","i":"Standard query response 0x1a02 AAAA www.lab.example AAAA 2001:db8::10","v":"Frame 4: 118 bytes on wire (944 bits), 118 bytes captured (944 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:00.023100000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:00.023100000 UTC\n    Epoch Arrival Time: 1797686100.023100000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.010700000 seconds]\n    [Time delta from previous displayed frame: 0.010700000 seconds]\n    [Time since reference or first frame: 0.023100000 seconds]\n    Frame Number: 4\n    Frame Length: 118 bytes (944 bits)\n    Capture Length: 118 bytes (944 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.47\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 104\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf703 [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.1\n    Destination Address: 192.168.1.47\nUser Datagram Protocol, Src Port: 53, Dst Port: 51002\n    Source Port: 53\n    Destination Port: 51002\n    Length: 84\n    Checksum: 0x2d38 [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 1]\n    [Timestamps]\n        [Time since first frame: 0.010700000 seconds]\n        [Time since previous frame: 0.010700000 seconds]\n    UDP payload (76 bytes)\nDomain Name System (response)\n    Transaction ID: 0x1a02\n    Flags: 0x8180 Standard query response, No error\n        1... .... .... .... = Response: Message is a response\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... .0.. .... .... = Authoritative: Server is not an authority for domain\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... 1... .... = Recursion available: Server can do recursive queries\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n        .... .... .... 0000 = Reply code: No error (0)\n    Questions: 1\n    Answer RRs: 1\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        www.lab.example: type AAAA, class IN\n            Name: www.lab.example\n            [Name Length: 15]\n            [Label Count: 3]\n            Type: AAAA (28) (IP6 Address)\n            Class: IN (0x0001)\n    Answers\n        www.lab.example: type AAAA, class IN, addr 2001:db8::10\n            Name: www.lab.example\n            Type: AAAA (28) (IP6 Address)\n            Class: IN (0x0001)\n            Time to live: 3600 (1 hour)\n            Data length: 16\n            AAAA Address: 2001:db8::10\n    [Request In: 3]\n    [Time: 0.010700000 seconds]"},{"n":5,"t":"3.204000","s":"192.168.1.47","d":"192.168.1.1","p":"DNS","l":"79","i":"Standard query 0x1a03 A missing.lab.example","v":"Frame 5: 79 bytes on wire (632 bits), 79 bytes captured (632 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:03.204000000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:03.204000000 UTC\n    Epoch Arrival Time: 1797686103.204000000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 3.180900000 seconds]\n    [Time delta from previous displayed frame: 3.180900000 seconds]\n    [Time since reference or first frame: 3.204000000 seconds]\n    Frame Number: 5\n    Frame Length: 79 bytes (632 bits)\n    Capture Length: 79 bytes (632 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:01\n    Destination: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 65\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf72a [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nUser Datagram Protocol, Src Port: 51003, Dst Port: 53\n    Source Port: 51003\n    Destination Port: 53\n    Length: 45\n    Checksum: 0x8682 [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 2]\n    [Timestamps]\n        [Time since first frame: 0.000000000 seconds]\n        [Time since previous frame: 0.000000000 seconds]\n    UDP payload (37 bytes)\nDomain Name System (query)\n    Transaction ID: 0x1a03\n    Flags: 0x0100 Standard query\n        0... .... .... .... = Response: Message is a query\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n    Questions: 1\n    Answer RRs: 0\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        missing.lab.example: type A, class IN\n            Name: missing.lab.example\n            [Name Length: 19]\n            [Label Count: 3]\n            Type: A (1) (Host Address)\n            Class: IN (0x0001)\n    [Response In: 6]"},{"n":6,"t":"3.216200","s":"192.168.1.1","d":"192.168.1.47","p":"DNS","l":"79","i":"Standard query response 0x1a03 No such name A missing.lab.example","v":"Frame 6: 79 bytes on wire (632 bits), 79 bytes captured (632 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:03.216200000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:03.216200000 UTC\n    Epoch Arrival Time: 1797686103.216200000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.012200000 seconds]\n    [Time delta from previous displayed frame: 0.012200000 seconds]\n    [Time since reference or first frame: 3.216200000 seconds]\n    Frame Number: 6\n    Frame Length: 79 bytes (632 bits)\n    Capture Length: 79 bytes (632 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.47\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 65\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf72a [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.1\n    Destination Address: 192.168.1.47\nUser Datagram Protocol, Src Port: 53, Dst Port: 51003\n    Source Port: 53\n    Destination Port: 51003\n    Length: 45\n    Checksum: 0x05ff [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 2]\n    [Timestamps]\n        [Time since first frame: 0.012200000 seconds]\n        [Time since previous frame: 0.012200000 seconds]\n    UDP payload (37 bytes)\nDomain Name System (response)\n    Transaction ID: 0x1a03\n    Flags: 0x8183 Standard query response, No such name\n        1... .... .... .... = Response: Message is a response\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... .0.. .... .... = Authoritative: Server is not an authority for domain\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... 1... .... = Recursion available: Server can do recursive queries\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n        .... .... .... 0011 = Reply code: No such name (3)\n    Questions: 1\n    Answer RRs: 0\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        missing.lab.example: type A, class IN\n            Name: missing.lab.example\n            [Name Length: 19]\n            [Label Count: 3]\n            Type: A (1) (Host Address)\n            Class: IN (0x0001)\n    [Request In: 5]\n    [Time: 0.012200000 seconds]"},{"n":7,"t":"6.800100","s":"192.168.1.47","d":"192.168.1.1","p":"DNS","l":"76","i":"Standard query 0x1a04 TXT flag.lab.example","v":"Frame 7: 76 bytes on wire (608 bits), 76 bytes captured (608 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:06.800100000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:06.800100000 UTC\n    Epoch Arrival Time: 1797686106.800100000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 3.583900000 seconds]\n    [Time delta from previous displayed frame: 3.583900000 seconds]\n    [Time since reference or first frame: 6.800100000 seconds]\n    Frame Number: 7\n    Frame Length: 76 bytes (608 bits)\n    Capture Length: 76 bytes (608 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:47, Dst: 0a:11:22:33:44:01\n    Destination: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.47, Dst: 192.168.1.1\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 62\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf72d [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.47\n    Destination Address: 192.168.1.1\nUser Datagram Protocol, Src Port: 51004, Dst Port: 53\n    Source Port: 51004\n    Destination Port: 53\n    Length: 42\n    Checksum: 0x570b [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 3]\n    [Timestamps]\n        [Time since first frame: 0.000000000 seconds]\n        [Time since previous frame: 0.000000000 seconds]\n    UDP payload (34 bytes)\nDomain Name System (query)\n    Transaction ID: 0x1a04\n    Flags: 0x0100 Standard query\n        0... .... .... .... = Response: Message is a query\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n    Questions: 1\n    Answer RRs: 0\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        flag.lab.example: type TXT, class IN\n            Name: flag.lab.example\n            [Name Length: 16]\n            [Label Count: 3]\n            Type: TXT (16) (Text strings)\n            Class: IN (0x0001)\n    [Response In: 8]"},{"n":8,"t":"6.812500","s":"192.168.1.1","d":"192.168.1.47","p":"DNS","l":"130","i":"Standard query response 0x1a04 TXT flag.lab.example TXT","v":"Frame 8: 130 bytes on wire (1040 bits), 130 bytes captured (1040 bits)\n    Encapsulation type: Ethernet (1)\n    Arrival Time: Dec 19, 2026 09:15:06.812500000 AST\n    UTC Arrival Time: Dec 19, 2026 13:15:06.812500000 UTC\n    Epoch Arrival Time: 1797686106.812500000\n    [Time shift for this packet: 0.000000000 seconds]\n    [Time delta from previous captured frame: 0.012400000 seconds]\n    [Time delta from previous displayed frame: 0.012400000 seconds]\n    [Time since reference or first frame: 6.812500000 seconds]\n    Frame Number: 8\n    Frame Length: 130 bytes (1040 bits)\n    Capture Length: 130 bytes (1040 bits)\n    [Frame is marked: False]\n    [Frame is ignored: False]\n    [Protocols in frame: eth:ethertype:ip:udp:dns]\nEthernet II, Src: 0a:11:22:33:44:01, Dst: 0a:11:22:33:44:47\n    Destination: 0a:11:22:33:44:47\n        Address: 0a:11:22:33:44:47\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Source: 0a:11:22:33:44:01\n        Address: 0a:11:22:33:44:01\n        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)\n        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)\n    Type: IPv4 (0x0800)\nInternet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.47\n    0100 .... = Version: 4\n    .... 0101 = Header Length: 20 bytes (5)\n    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)\n        0000 00.. = Differentiated Services Codepoint: Default (0)\n        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)\n    Total Length: 116\n    Identification: 0x0001 (1)\n    000. .... = Flags: 0x0\n        0... .... = Reserved bit: Not set\n        .0.. .... = Don't fragment: Not set\n        ..0. .... = More fragments: Not set\n    ...0 0000 0000 0000 = Fragment Offset: 0\n    Time to Live: 64\n    Protocol: UDP (17)\n    Header Checksum: 0xf6f7 [validation disabled]\n    [Header checksum status: Unverified]\n    Source Address: 192.168.1.1\n    Destination Address: 192.168.1.47\nUser Datagram Protocol, Src Port: 53, Dst Port: 51004\n    Source Port: 53\n    Destination Port: 51004\n    Length: 96\n    Checksum: 0x63fb [unverified]\n    [Checksum Status: Unverified]\n    [Stream index: 3]\n    [Timestamps]\n        [Time since first frame: 0.012400000 seconds]\n        [Time since previous frame: 0.012400000 seconds]\n    UDP payload (88 bytes)\nDomain Name System (response)\n    Transaction ID: 0x1a04\n    Flags: 0x8180 Standard query response, No error\n        1... .... .... .... = Response: Message is a response\n        .000 0... .... .... = Opcode: Standard query (0)\n        .... .0.. .... .... = Authoritative: Server is not an authority for domain\n        .... ..0. .... .... = Truncated: Message is not truncated\n        .... ...1 .... .... = Recursion desired: Do query recursively\n        .... .... 1... .... = Recursion available: Server can do recursive queries\n        .... .... .0.. .... = Z: reserved (0)\n        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server\n        .... .... ...0 .... = Non-authenticated data: Unacceptable\n        .... .... .... 0000 = Reply code: No error (0)\n    Questions: 1\n    Answer RRs: 1\n    Authority RRs: 0\n    Additional RRs: 0\n    Queries\n        flag.lab.example: type TXT, class IN\n            Name: flag.lab.example\n            [Name Length: 16]\n            [Label Count: 3]\n            Type: TXT (16) (Text strings)\n            Class: IN (0x0001)\n    Answers\n        flag.lab.example: type TXT, class IN\n            Name: flag.lab.example\n            Type: TXT (16) (Text strings)\n            Class: IN (0x0001)\n            Time to live: 300 (5 minutes)\n            Data length: 26\n            TXT Length: 25\n            TXT: M1{dns-is-the-phone-book}\n    [Request In: 7]\n    [Time: 0.012400000 seconds]"}]};
+const ZIP="UEsDBBQAAAAIAEGok11dKcJ28QAAAEgCAAALAAAAbTEtYXJwLnBjYXC7cnjTQiYGFgYY+P+fgYGRgYEhpFktG8TXguL/YMAlqGTs4s7BxsDIwcDGwsAI4R9YwagP0X1gBSMjSKcJB0InRA2YZITrZILwQeoRZoB0evAyMHgxQDBEDdROBlcGBhuQ0xoYt9uDVIP0cjD4RjEwMjAmJiWnpKalZ2RmZefk5uUXFBYVl5SWlcOFQSarCKOZDHMT3GQHxu8gkxkh/gklyuSwZrVsjpOM2MJJGS2clA+sYBSHh5M+SOeOs4yo4aSMFsJMiNBBmBHRrJbts4gdPYTTQABJJ5iPGsKRzWrZMjxI4QBWQyCEIxkYGZgIhQMAUEsDBBQAAAAIAEGok12KvKgIdwEAAHoDAAALAAAAbTEtZG5zLnBjYXCVkU1LAkEAht9xNwqzWm817CE6CElrRSzlR1FUFGRIIAgSkeaW5mesZBBBKkR/o5vnTh2FDh66+gP6FXnoYMzO+oFrRgPvwM4Mz7zPTvP99cUGEZ3RbgMEQLjqSrPvIzN258LaHjHmgwnsA5vs2Laz5anXyHK9RkjDCxWLZyeUEI4AIJRKJSETi49rd7FsIaOxDcLQsx7gGjwcyi8w0KcmeoZhGR5qw4tD3zol5UdG+BU9dBGYliB+4MbObi6s/EvKx6R2Q9Q2SkrmUoEocAsei1TSRAt9Uj6ElQ1qGyUlD5OSTSlpnky9oTekSNWV/pQFhAAjFsEds4W7K+iHCuWpQoWe4Hg2peup3JXlTzL8c3AA3y/Zj+9I+qGMtalQrv6Jj1Zd6YTqQBAwYmm/ZeKVbvsAVLgjk1TstRcvM7EBtsTZTc2BCmDEUr3I2V+tvuoBnF98U7H3PsPZw1cBsgQ6d7x6n8jpSkpXiklNKSTzOU2J5/Pphx9QSwECFAMUAAAACABBqJNdXSnCdvEAAABIAgAACwAAAAAAAAAAAAAApIEAAAAAbTEtYXJwLnBjYXBQSwECFAMUAAAACABBqJNdiryoCHcBAAB6AwAACwAAAAAAAAAAAAAApIEaAQAAbTEtZG5zLnBjYXBQSwUGAAAAAAIAAgByAAAAugIAAAAA";
+const ROOMS={1:{q:['r1q1','r1q2','r1q3','r1q4','r1q5'],c:['r1c1','r1c2'],n:'n1',name:'Room 1 · Your address'},2:{q:['r2q1','r2q2','r2q3','r2q4','r2q5','r2q6'],c:['r2c1','r2c2'],n:'n2',name:'Room 2 · Neighbours and ARP'},3:{q:['r3q1','r3q2','r3q3','r3q4','r3q5','r3q6'],c:['r3c1','r3c2'],n:'n3',name:'Room 3 · Names and routes'}};
+const MIN_NOTE=30;
+let S={name:'',q:{},c:{},n:{}};
+const $=id=>document.getElementById(id);
+const qEl=id=>document.querySelector(`.q[data-q="${id}"]`);
+
+function norm(s,k){s=s.trim().replace(/^[`"']+|[`"']+$/g,'').replace(/\.+$/,'').trim().replace(/\s+/g,' ');if(k!=='cs')s=s.toLowerCase();if(k==='mac')s=s.replace(/-/g,':').replace(/ /g,'');return s;}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function qs(id){return S.q[id]||(S.q[id]={ok:false,tries:0,hints:0,val:''});}
+function ptsFor(r){return r&&r.ok?Math.max(4,10-3*r.hints):0;}
+function valueOf(id){const el=qEl(id);const t=el.querySelector('input[type=text]');if(t)return t.value;const r=el.querySelector('input[type=radio]:checked');return r?r.value:'';}
+function labelOf(id){const el=qEl(id);if(el.querySelector('input[type=text]'))return S.q[id]?.val||'';const r=el.querySelector(`input[value="${S.q[id]?.val}"]`);return r?r.parentElement.textContent.trim():'';}
+
+function showHints(id){const el=qEl(id),r=qs(id),box=el.querySelector('.hints');box.textContent='';for(let i=1;i<=r.hints;i++){const p=document.createElement('p');p.textContent='Hint '+i+': '+el.dataset['h'+i];box.appendChild(p);}const hb=el.querySelector('.hint');const more=el.dataset['h'+(r.hints+1)];hb.disabled=r.ok||!more;hb.textContent=more?'Hint (−3 points)':'No more hints';if(r.ok)hb.style.display='none';}
+function showSolved(id){const el=qEl(id),r=qs(id);el.classList.toggle('solved',r.ok);if(!r.ok)return;const fb=el.querySelector('.fb');fb.textContent=`Correct · +${ptsFor(r)} points`;fb.className='fb ok';el.querySelector('.chk').style.display='none';el.querySelectorAll('input').forEach(i=>i.disabled=true);const t=el.querySelector('input[type=text]');if(t)t.value=r.val;else{const rb=el.querySelector(`input[value="${r.val}"]`);if(rb)rb.checked=true;}}
+
+async function check(id){const el=qEl(id),fb=el.querySelector('.fb'),r=qs(id);const raw=valueOf(id);
+ if(!raw.trim()){fb.textContent=el.querySelector('input[type=text]')?'Type an answer first.':'Pick an answer first.';fb.className='fb bad';return;}
+ let h;try{h=await sha(`${SALT}|${id}|${norm(raw,H[id].k)}`);}catch(e){fb.textContent='This browser can\'t check answers. Note your answer for your mentor.';fb.className='fb bad';return;}
+ r.tries++;
+ if(H[id].h.includes(h)){r.ok=true;r.val=el.querySelector('input[type=text]')?raw.trim():raw;showSolved(id);showHints(id);}
+ else{fb.textContent=r.tries>1?`Not yet (try ${r.tries}). A hint might help.`:'Not yet. Look again and retry.';fb.className='fb bad';}
+ save();render();}
+
+function noteOk(n){return (S.n[n]||'').trim().length>=MIN_NOTE;}
+function roomCounts(k){const R=ROOMS[k];const tot=R.q.length+R.c.length+1;const done=R.q.filter(q=>S.q[q]?.ok).length+R.c.filter(c=>S.c[c]).length+(noteOk(R.n)?1:0);return [done,tot];}
+
+function render(){
+ let pts=0,hn=0,done=0,tot=0;
+ for(const k in ROOMS){const R=ROOMS[k];R.q.forEach(q=>{const r=S.q[q];if(r){pts+=ptsFor(r);hn+=r.hints;}});
+  const [d,t]=roomCounts(k);done+=d;tot+=t;const p=Math.round(100*d/t);$('rb'+k).style.width=p+'%';$('rp'+k).textContent=p+'%';$('nav-'+k).classList.toggle('done',d===t);}
+ const pct=Math.round(100*done/tot);$('bar').style.width=pct+'%';$('pct').textContent=pct+'%';$('pts').textContent=pts;$('hn').textContent=hn;
+ const st=(id,arr,word)=>{const e=$(id);const n=arr.filter(x=>word==='solved'?S.q[x]?.ok:S.c[x]).length;e.textContent=`${n} of ${arr.length} ${word}`;e.classList.toggle('ok',n===arr.length);};
+ st('st-r1t2',ROOMS[1].c,'checked');st('st-r1t3',ROOMS[1].q,'solved');st('st-r2t2',ROOMS[2].c,'checked');st('st-r2t3',ROOMS[2].q,'solved');st('st-r3t2',ROOMS[3].c,'checked');st('st-r3t3',ROOMS[3].q,'solved');
+ ['n1','n2','n3'].forEach(n=>{const e=$('st-'+n);const ok=noteOk(n);e.textContent=ok?'Written':((S.n[n]||'').trim()?'Keep going, a few more words':'Not written yet');e.classList.toggle('ok',ok);});
+ const all=done===tot;$('nav-4').classList.toggle('done',all);$('shield').setAttribute('fill',all?'var(--hi)':'var(--plane)');$('bt').textContent=all?'Packet detective badge earned':'Packet detective badge';$('bd').textContent=all?`Module 1 complete with ${pts} of ${MAXPTS} points.`:'Finish all three rooms to earn it.';
+ $('nbtext').textContent=notebook(pts,hn,pct);
+}
+
+function today(){return new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}
+function notebook(pts,hn,pct){
+ const L=['Network Security Foundations · Module 1 notebook','Student: '+(S.name.trim()||'(no name entered)'),'Date: '+today(),`Progress: ${pct}% · Points: ${pts} of ${MAXPTS} · Hints used: ${hn}`];
+ for(const k in ROOMS){const R=ROOMS[k];L.push('',R.name.toUpperCase());
+  R.q.forEach(q=>{const r=S.q[q];L.push('- '+qEl(q).querySelector('.qt').textContent.trim());L.push(r?.ok?`    Solved: "${labelOf(q)}" · tries ${r.tries} · hints ${r.hints}`:`    Not solved yet${r?.tries?` · tries ${r.tries}`:''}${r?.hints?` · hints ${r.hints}`:''}`);});
+  L.push('Checks:');R.c.forEach(c=>L.push(`  [${S.c[c]?'x':' '}] ${$(c).closest('label').textContent.trim()}`));
+  L.push('Explain back:','  '+((S.n[R.n]||'').trim()||'(empty)'));}
+ return L.join('\n');}
+
+function viewer(el){
+ const key=el.dataset.cap,pk=CAPS[key];
+ const bar=document.createElement('div');bar.className='vbar';
+ const title=document.createElement('b');title.textContent=`m1-${key}.pcap · ${pk.length} packets`;
+ const form=document.createElement('form');form.className='vf';
+ const inp=document.createElement('input');inp.type='text';inp.id='vf-'+key;inp.placeholder='Apply a display filter, e.g. '+key;inp.setAttribute('aria-label','Display filter for '+key+' capture');inp.autocomplete='off';inp.spellcheck=false;
+ const go=document.createElement('button');go.type='submit';go.textContent='Apply';
+ form.append(inp,go);bar.append(title,form);
+ const list=document.createElement('div');list.className='vlist scroll';
+ const tbl=document.createElement('table');tbl.className='vt';
+ tbl.innerHTML='<thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead>';
+ const tb=document.createElement('tbody');tbl.appendChild(tb);list.appendChild(tbl);
+ const help=document.createElement('p');help.className='vhelp';help.textContent='Click a packet to see its details. The filter understands protocol names (arp, icmp, dns, udp) and frame.number == N.';
+ const det=document.createElement('pre');det.className='vdet';det.setAttribute('aria-live','polite');det.textContent='No packet selected.';
+ el.append(bar,list,help,det);
+ let sel=null;
+ function pick(p,tr){if(sel)sel.classList.remove('sel');sel=tr;tr.classList.add('sel');det.textContent=p.v;det.scrollTop=0;}
+ function draw(f){tb.textContent='';pk.filter(f).forEach(p=>{const tr=document.createElement('tr');tr.className='pk';tr.tabIndex=0;[p.n,p.t,p.s,p.d,p.p,p.l,p.i].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tr.addEventListener('click',()=>pick(p,tr));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p,tr);}});tb.appendChild(tr);});}
+ const protos=new Set(['arp','icmp','dns','udp','ip','eth']);
+ form.addEventListener('submit',e=>{e.preventDefault();const f=inp.value.trim().toLowerCase();inp.classList.remove('good','badf');
+  if(!f){draw(()=>true);return;}
+  const m=f.match(/^frame\.number\s*==\s*(\d+)$/);
+  if(m){inp.classList.add('good');draw(p=>p.n===+m[1]);return;}
+  if(protos.has(f)){inp.classList.add('good');draw(p=>p.p.toLowerCase()===f||(f==='udp'&&p.p==='DNS')||(f==='ip'&&p.p!=='ARP')||f==='eth');return;}
+  inp.classList.add('badf');});
+ draw(()=>true);
+}
+
+async function setupDownload(){
+ const boxes=document.querySelectorAll('[data-dl]');const msg=t=>boxes.forEach(b=>{b.querySelector('.dlmsg').textContent=t;});
+ const fallback='The capture files are in this course's captures folder (one level up from this page). Use the viewer below, or ask your mentor for the two capture files.';
+ let d=null;try{d=window.claude?.use?await window.claude.use('downloads'):null;}catch(e){d=null;}
+ if(!d){msg(fallback);return;}
+ boxes.forEach(b=>{const btn=document.createElement('button');btn.className='main';btn.textContent='Download both captures (.zip)';
+  btn.addEventListener('click',async()=>{const bin=Uint8Array.from(atob(ZIP),c=>c.charCodeAt(0));try{await d.save({filename:'module1-captures.zip',data:bin});b.querySelector('.dlmsg').textContent='Saved. Right-click the zip, choose Extract All, then open m1-arp.pcap in Wireshark with File, Open.';}catch(e){b.querySelector('.dlmsg').textContent=e&&e.code==='declined'?'Download cancelled. You can still use the viewer below.':fallback;}});
+  b.prepend(btn);});
+ msg('The zip holds m1-arp.pcap and m1-dns.pcap. Extract it, then open a file in Wireshark with File, Open.');
+}
+
+function bind(){
+ document.querySelectorAll('.q').forEach(el=>{const id=el.dataset.q;el.querySelector('.chk').addEventListener('click',()=>check(id));el.querySelector('.hint').addEventListener('click',()=>{const r=qs(id);if(r.ok||!el.dataset['h'+(r.hints+1)])return;r.hints++;save();showHints(id);render();});
+  const t=el.querySelector('input[type=text]');if(t)t.addEventListener('keydown',e=>{if(e.key==='Enter')check(id);});});
+ document.querySelectorAll('.ck input').forEach(c=>c.addEventListener('change',()=>{S.c[c.id]=c.checked;save();render();}));
+ ['n1','n2','n3'].forEach(n=>$(n).addEventListener('input',e=>{S.n[n]=e.target.value;save();render();}));
+ $('sname').addEventListener('input',e=>{S.name=e.target.value;save();render();});
+ document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=b.previousElementSibling.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){b.textContent='Select it';}setTimeout(()=>b.textContent='Copy',1600);}));
+ $('copynb').addEventListener('click',async()=>{const fb=$('copyfb');try{await navigator.clipboard.writeText($('nbtext').textContent);fb.textContent='Copied. Paste it into a message to your mentor.';fb.className='fb ok';}catch(e){fb.textContent='Copy was blocked. Select the text on the right and copy it by hand.';fb.className='fb bad';}});
+ $('resetbtn').addEventListener('click',()=>$('resetdlg').classList.add('on'));
+ $('resetno').addEventListener('click',()=>$('resetdlg').classList.remove('on'));
+ $('resetyes').addEventListener('click',()=>{S={name:'',q:{},c:{},n:{}};save();location.reload();});
+ addEventListener('claude:export',e=>{const rows=[];for(const k in ROOMS)ROOMS[k].q.forEach(q=>rows.push({Room:ROOMS[k].name,Question:qEl(q).querySelector('.qt').textContent.trim(),Status:S.q[q]?.ok?'Solved':'Not solved',Hints:String(S.q[q]?.hints||0)}));e.detail?.setRows?.('#rsum',rows);});
+}
+
+function restore(){
+ $('sname').value=S.name||'';
+ for(const id in S.c){const e=$(id);if(e)e.checked=!!S.c[id];}
+ ['n1','n2','n3'].forEach(n=>{$(n).value=S.n[n]||'';});
+ document.querySelectorAll('.q').forEach(el=>{const id=el.dataset.q;const had=!!S.q[id];showSolved(id);showHints(id);if(!had)delete S.q[id];});
+ render();
+}
+function start(d){
+ let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+ const src=(d&&d.q)?d:ls;if(src)S={name:src.name||'',q:src.q||{},c:src.c||{},n:src.n||{}};
+ restore();
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+document.querySelectorAll('.viewer').forEach(viewer);
+bind();
+setupDownload();
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>

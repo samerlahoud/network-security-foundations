@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Security Foundations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ecebe6);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#efefec,#222220);--mute:light-dark(#55554f,#a9a8a1);--hi:#ffe600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(36px,6vw,56px);font-weight:500;line-height:1.05;margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,32px);font-weight:500;margin:0 0 12px}
+p{max-width:66ch}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:24px}
+.mods a{display:block;text-decoration:none;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;padding:18px;min-height:170px}
+.mods a:hover,.mods a:focus-visible{background:var(--hi);color:#111110;outline:none}
+.mods b{display:block;font-size:44px;font-weight:500;line-height:1}
+.mods span{display:block;font-size:19px;font-weight:700;margin:10px 0 4px}
+.mods small{font-size:15px}
+.alt{background:var(--plane)}
+ol li{margin-bottom:6px}
+ul.caps{columns:2;column-gap:24px;padding-left:20px}
+@media(max-width:600px){ul.caps{columns:1}}
+a{color:inherit;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <p style="color:var(--mute);margin:0 0 8px">A hands-on course in four modules</p>
+  <h1>Network Security Foundations</h1>
+  <p>Install real security tools, read network traffic, scan computers you're allowed to scan, build a virtual machine and defend it, then track an intruder through a capture. Work through the modules in order.</p>
+  <nav class="mods" aria-label="Modules">
+   <a href="course/module-0-before-you-start.html"><b>0</b><span>Before you start</span><small>Rules of the lab, installing Wireshark and Nmap, your first capture. About 50 minutes.</small></a>
+   <a href="course/module-1-how-a-network-finds-things.html"><b>1</b><span>How a network finds things</span><small>IP and MAC addresses, ARP, an impostor, DNS and routes. About 2 hours.</small></a>
+   <a href="course/module-2-ports-and-scanning.html"><b>2</b><span>Ports and scanning</span><small>Ports, the TCP handshake, Nmap from both sides. About 2 hours.</small></a>
+   <a href="course/module-3-defending-the-network.html"><b>3</b><span>Defending the network</span><small>A virtual machine, a firewall, encryption and a final challenge. About 3 hours.</small></a>
+  </nav>
+ </div>
+</header>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Rules of the lab</h2>
+  <ol>
+   <li>Only test what you own, or what you have written permission to test.</li>
+   <li>Never run these tools on a school or work network.</li>
+   <li>At home, capture only your own traffic, and ask your household first.</li>
+   <li>scanme.nmap.org may be scanned a few times a day at most.</li>
+  </ol>
+  <p>Your progress is saved in this browser on this computer. At the end of each day, press Copy notebook at the bottom of the module and send the text to your mentor.</p>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <h2>Capture files</h2>
+  <p>Each module has a built-in packet viewer. To open the captures in Wireshark itself, download them here.</p>
+  <ul class="caps">
+   <li><a href="captures/m1-arp.pcap">m1-arp.pcap</a> · Module 1</li>
+   <li><a href="captures/m1-dns.pcap">m1-dns.pcap</a> · Module 1</li>
+   <li><a href="captures/m2-handshake.pcap">m2-handshake.pcap</a> · Module 2</li>
+   <li><a href="captures/m2-scan.pcap">m2-scan.pcap</a> · Module 2</li>
+   <li><a href="captures/m3-firewall.pcap">m3-firewall.pcap</a> · Module 3</li>
+   <li><a href="captures/m3-chat.pcap">m3-chat.pcap</a> · Module 3</li>
+   <li><a href="captures/m3-final.pcap">m3-final.pcap</a> · Module 3</li>
+  </ul>
+ </div>
+</section>
+</body>
+</html>
